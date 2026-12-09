@@ -1,67 +1,138 @@
 # shirube
 
-Overture Maps の日本データから、DB サーバーなしで住所・施設検索、ルート検索、道路マップマッチングを行う Rust 製 CLI です。
+[English](README.md) | [日本語](README.ja.md)
 
-## 主な機能
+A serverless, DB-less Rust CLI for geocoding, routing, and map matching on [Overture Maps](https://overturemaps.org/) data.
 
-- **住所・施設検索（`shirube geo`）**：Overture Maps の `divisions`・`addresses`・`places` を単一アーカイブ（`.ogx`）へ構築し、順引き検索・入力補完・近傍カテゴリ検索を行います。大規模データ向けのストリーミング構築（`build-stream`）にも対応しています。
-- **ルート検索（`shirube route`）**：道路グラフタイル（`.omg`）と全国幹線アーカイブ（`.org`）を使い、時間優先または距離優先で経路を求めます。
-- **マップマッチング（`shirube match`）**：道路グラフ（`.omg`）を構築し、入力 `LineString`（GeoJSON）を Overture 道路網へマッチングして形状と方向付き GERS 区間列を返します。
+## Features
 
-## ビルド
+- **Geocoding & place search (`shirube geo`)**: Builds a single immutable archive (`.ogx`) from Overture `divisions`, `addresses`, and `places` for forward search, autocomplete, and location-biased category search. Supports bounded-memory streaming builds (`build-stream`) for large regions.
+- **Routing (`shirube route`)**: Computes fastest or shortest routes over road graph tiles (`.omg`) and an optional backbone archive (`.org`) for car, bicycle, and foot travel, respecting access and turn restrictions.
+- **Map matching (`shirube match`)**: Builds road topology graphs (`.omg`) and snaps input GeoJSON `LineString` tracks to the Overture road network, returning matched geometry and directed GERS segment intervals.
 
-Rust ツールチェーン（Edition 2024 対応）が必要です。
+## Build
+
+Requires a Rust toolchain supporting Edition 2024.
 
 ```sh
 cargo test --workspace
 cargo build --release -p shirube
 ```
 
-ビルドしたバイナリは `target/release/shirube` に出力されます。
+The binary is written to `target/release/shirube`.
 
-## クイックスタート
+## Quickstart (Synthetic Fixtures)
 
-同梱の合成データ（`bins/shirube/tests/fixtures/overture.jsonl`、`line.geojson`）で各機能を試せます。入力は Overture Schema v2.0.0 準拠の JSON / JSONL / GeoJSON FeatureCollection（WGS84 経度・緯度順）に対応しています。
+You can test every subcommand without downloading external data using the bundled fixtures (`bins/shirube/tests/fixtures/overture.jsonl` and `line.geojson`). Inputs accept Overture Schema v2.0.0 records as JSON, JSONL, or GeoJSON `FeatureCollection` (WGS84 `[lon, lat]`).
 
 ```sh
 BIN=target/release/shirube
 INPUT=bins/shirube/tests/fixtures/overture.jsonl
 LINE=bins/shirube/tests/fixtures/line.geojson
 
-# 1. 住所・施設検索
+# 1. Geocoding & place search
 "$BIN" geo build --input "$INPUT" --release-id synthetic --output target/example.ogx
 "$BIN" geo autocomplete target/example.ogx セン
 "$BIN" geo search target/example.ogx bakery --focus 139.7015,35.6895
 
-# 2. ルート検索
+# 2. Routing
 "$BIN" match build --input "$INPUT" --release-id synthetic --output target/example.omg
 "$BIN" route build-backbone --input "$INPUT" --release-id synthetic --output target/example.org
 "$BIN" route run --omg target/example.omg --from 139.7001,35.6895 --to 139.7029,35.6895 \
   --mode car --metric fastest
 
-# 3. マップマッチング
+# 3. Map matching
 "$BIN" match run target/example.omg "$LINE" \
   --preset presets/tokyo_expressway.toml --output target/example-match.json
 ```
 
-各サブコマンドのオプション一覧は `shirube --help`、`shirube <subcommand> --help` で確認できます。
+Run `shirube --help` or `shirube <subcommand> --help` for full option details.
 
-## コマンド一覧
+## Preparing Overture Maps Data
 
-| コマンド | 用途 |
+`shirube` reads Overture Maps Schema v2.0.0 records as JSONL or GeoJSON. Extract any bounding box from an Overture Maps release for the types needed by each command:
+
+| Command | Required Overture `theme` / `type` |
 | --- | --- |
-| `shirube geo build` | JSON / JSONL から `.ogx` アーカイブを構築 |
-| `shirube geo build-stream` | 大規模 JSONL からストリーミングで `.ogx` を構築 |
-| `shirube geo search` | 住所・施設の順引き検索（`--focus` で近傍優先） |
-| `shirube geo autocomplete` | 住所・施設名の入力補完 |
-| `shirube route build-backbone` | 全国幹線アーカイブ（`.org`）を構築 |
-| `shirube route run` | `.omg`（ファイルまたはタイルディレクトリ）と `.org` で経路探索 |
-| `shirube match build` | 道路グラフ（`.omg`）を構築 |
-| `shirube match run` | GeoJSON `LineString` を道路網へマップマッチング |
-| `shirube match inspect` | `.omg` タイルの件数・GERS ID・右左折規制を検査 |
-| `shirube match bench` | プリセット間のマッチング精度を比較 |
+| `geo build` / `geo build-stream` | `divisions/division`, `divisions/division_area`, `addresses/address`, `places/place` |
+| `match build` / `route build-backbone` | `transportation/segment`, `transportation/connector` |
 
-## ライセンスとデータ帰属
+### Option 1: Extract a bounding box to JSONL with DuckDB
 
-- **ソースコード**：[MIT License](LICENSE)
-- **データ帰属**：Overture Maps Foundation のデータはテーマごとにライセンスが異なります（`Divisions`・`Transportation` は ODbL 1.0、`Places` は CDLA Permissive 2.0 や原典別ライセンス、`Addresses` は原典依存）。`geo build`・`match build`・`route build-backbone` は出力先と同名の `.attribution.json` に参照リリースと原典ライセンスを記録します。詳細は [Overture Maps Attribution](https://docs.overturemaps.org/attribution/) を参照してください。
+Using [DuckDB](https://duckdb.org/) with the `spatial` and `httpfs` extensions, you can clip any bounding box directly from Overture's public S3 GeoParquet bucket and write JSONL (`ST_AsGeoJSON(geometry)::JSON AS geometry`):
+
+```sql
+INSTALL spatial; LOAD spatial;
+INSTALL httpfs;  LOAD httpfs;
+SET s3_region='us-west-2';
+
+-- Replace <RELEASE> with an Overture release ID (e.g. 2026-11-18.0)
+-- and adjust the bbox coordinates (west, east, south, north) to your area of interest.
+
+-- Road segments (for match / route)
+COPY (
+  SELECT * EXCLUDE (geometry), ST_AsGeoJSON(geometry)::JSON AS geometry
+  FROM read_parquet('s3://overturemaps-us-west-2/release/<RELEASE>/theme=transportation/type=segment/*', hive_partitioning=1)
+  WHERE subtype = 'road'
+    AND bbox.xmin <= -122.30 AND bbox.xmax >= -122.40
+    AND bbox.ymin <= 47.65   AND bbox.ymax >= 47.55
+) TO 'segments.jsonl' (FORMAT JSON);
+
+-- Road connectors (for match / route)
+COPY (
+  SELECT * EXCLUDE (geometry), ST_AsGeoJSON(geometry)::JSON AS geometry
+  FROM read_parquet('s3://overturemaps-us-west-2/release/<RELEASE>/theme=transportation/type=connector/*', hive_partitioning=1)
+  WHERE bbox.xmin <= -122.30 AND bbox.xmax >= -122.40
+    AND bbox.ymin <= 47.65   AND bbox.ymax >= 47.55
+) TO 'connectors.jsonl' (FORMAT JSON);
+```
+
+Export `divisions/division`, `divisions/division_area`, `addresses/address`, and `places/place` the same way for `geo`, or concatenate multiple `.jsonl` files into a single `overture.jsonl`.
+
+> Note: If your DuckDB version reads `geometry` as raw WKB `BLOB` instead of `GEOMETRY`, wrap it with `ST_GeomFromWKB(geometry)`.
+
+Then build archives from the extracted files:
+
+```sh
+# Small-to-medium extract
+shirube match build --input connectors.jsonl --input segments.jsonl --release-id <RELEASE> --output area.omg
+shirube geo build --input divisions.jsonl --input division_areas.jsonl --input addresses.jsonl --input places.jsonl \
+  --release-id <RELEASE> --output area.ogx
+
+# Large extract (streaming build with bounded memory)
+shirube geo build-stream \
+  --divisions divisions.jsonl --divisions division_areas.jsonl \
+  --data addresses.jsonl --data places.jsonl \
+  --release-id <RELEASE> --output region.ogx
+```
+
+### Option 2: Download GeoJSON with the `overturemaps` CLI
+
+For small areas, you can also use the official [`overturemaps` Python CLI](https://docs.overturemaps.org/getting-data/overturemaps-py/) and pass the resulting GeoJSON files directly to `--input`:
+
+```sh
+overturemaps download --bbox=-122.40,47.55,-122.30,47.65 -f geojson --type=segment   -o segments.geojson
+overturemaps download --bbox=-122.40,47.55,-122.30,47.65 -f geojson --type=connector -o connectors.geojson
+
+shirube match build --input connectors.geojson --input segments.geojson --release-id <RELEASE> --output area.omg
+```
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `shirube geo build` | Build a `.ogx` geocoding archive from JSON / JSONL / GeoJSON |
+| `shirube geo build-stream` | Stream large JSONL inputs into a `.ogx` archive with bounded memory |
+| `shirube geo search` | Forward search for addresses and places (`--focus LON,LAT` for proximity bias) |
+| `shirube geo autocomplete` | Prefix autocomplete for addresses and places |
+| `shirube route build-backbone` | Build a long-distance backbone archive (`.org`) |
+| `shirube route run` | Route across a `.omg` file or tile directory (with optional `.org` backbone) |
+| `shirube match build` | Build a road topology graph (`.omg`) |
+| `shirube match run` | Map-match a GeoJSON `LineString` onto the road graph |
+| `shirube match inspect` | Inspect tile counts, GERS IDs, and turn restrictions in an `.omg` file |
+| `shirube match bench` | Benchmark and diff two map-matching presets against a reference result |
+
+## License & Data Attribution
+
+- **Source code**: [MIT License](LICENSE)
+- **Data attribution**: Overture Maps Foundation data carries theme-specific licenses (`Divisions` and `Transportation`: ODbL 1.0; `Places`: CDLA Permissive 2.0 and source-specific terms; `Addresses`: source-dependent). `geo build`, `geo build-stream`, `match build`, and `route build-backbone` automatically emit a sidecar `.attribution.json` recording the release ID and source licenses. See [Overture Maps Attribution](https://docs.overturemaps.org/attribution/).
