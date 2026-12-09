@@ -1,0 +1,1 @@
+{"type":"segment","id":"detour-bridge","subtype":"road","class":"primary","connectors":[{"connector_id":"detour-west","at":0},{"connector_id":"detour-east","at":1}],"geometry":{"type":"LineString","coordinates":[[1.005,1.001],[1.015,1.015]]}}

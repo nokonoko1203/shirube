@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "bins/shirube"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+geographiclib-rs = { version = "0.2.7", default-features = false }
+toml = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+chrono-tz = "0.10"
+unicode-normalization = "0.1"
+lz4_flex = { version = "0.11.6", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
+clap = { version = "4", features = ["derive"] }
+overture-schema = { path = "crates/overture-schema" }
+transport-ir = { path = "crates/transport-ir" }
+match-core = { path = "crates/match-core" }
+match-builder = { path = "crates/match-builder" }
+geo-text-norm = { path = "crates/geo-text-norm" }
+geo-core = { path = "crates/geo-core" }
+geo-builder = { path = "crates/geo-builder" }
+route-core = { path = "crates/route-core" }
+route-builder = { path = "crates/route-builder" }

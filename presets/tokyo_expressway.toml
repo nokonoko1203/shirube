@@ -1,0 +1,21 @@
+# Preset for overlapping urban expressways and adjacent surface roads.
+candidate_radius_m = 45.0
+max_candidates = 16
+max_distance_m = 2000.0
+max_expansions = 15000
+beam_width = 64
+ambiguity_margin = 1.5
+shape_step_m = 15.0
+gps_gap_s = 30.0
+gps_gap_m = 500.0
+stop_radius_m = 5.0
+stop_duration_s = 10.0
+
+[emission]
+distance = 1.0
+heading = 3.0
+
+[transition]
+distance_difference = 0.1
+segment_shape_diff = 1.5
+road_class_speed_fit = 0.3

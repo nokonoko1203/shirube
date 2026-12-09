@@ -1,0 +1,16 @@
+[package]
+name = "shirube"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+clap.workspace = true
+overture-schema.workspace = true
+transport-ir.workspace = true
+geo-builder.workspace = true
+route-core.workspace = true
+route-builder.workspace = true
+match-builder.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "geo-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+geo-text-norm.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+lz4_flex.workspace = true
+overture-schema.workspace = true

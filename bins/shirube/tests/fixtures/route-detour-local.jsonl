@@ -1,0 +1,6 @@
+{"type":"connector","id":"detour-origin","geometry":{"type":"Point","coordinates":[1.001,1.001]}}
+{"type":"connector","id":"detour-west","geometry":{"type":"Point","coordinates":[1.005,1.001]}}
+{"type":"connector","id":"detour-east","geometry":{"type":"Point","coordinates":[1.015,1.015]}}
+{"type":"connector","id":"detour-destination","geometry":{"type":"Point","coordinates":[1.019,1.015]}}
+{"type":"segment","id":"detour-approach","subtype":"road","class":"primary","connectors":[{"connector_id":"detour-origin","at":0},{"connector_id":"detour-west","at":1}],"geometry":{"type":"LineString","coordinates":[[1.001,1.001],[1.005,1.001]]}}
+{"type":"segment","id":"detour-exit","subtype":"road","class":"primary","connectors":[{"connector_id":"detour-east","at":0},{"connector_id":"detour-destination","at":1}],"geometry":{"type":"LineString","coordinates":[[1.015,1.015],[1.019,1.015]]}}
