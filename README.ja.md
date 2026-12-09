@@ -4,15 +4,38 @@
 
 [Overture Maps](https://overturemaps.org/) のデータから、DB サーバーなしで住所・施設検索、ルート検索、道路マップマッチングを行う Rust 製 CLI です。
 
+**デモサイト（日本データでの動作例）：** https://shirube.nokonoko1203.com/
+
 ## 主な機能
 
 - **住所・施設検索（`shirube geo`）**：Overture Maps の `divisions`・`addresses`・`places` を単一の不変アーカイブ（`.ogx`）へ構築し、順引き検索・入力補完・近傍カテゴリ検索を行います。大規模データ向けのストリーミング構築（`build-stream`）にも対応しています。
 - **ルート検索（`shirube route`）**：道路グラフタイル（`.omg`）と幹線アーカイブ（`.org`）を使い、通行規制や右左折禁止を考慮して車・自転車・徒歩の時間優先または距離優先の経路を求めます。
 - **マップマッチング（`shirube match`）**：道路トポロジグラフ（`.omg`）を構築し、入力 `LineString`（GeoJSON）を Overture 道路網へマッチングして形状と方向付き GERS 区間列を返します。
 
-## ビルド
+## インストール
 
-Rust ツールチェーン（Edition 2024 対応）が必要です。
+macOS（Apple Silicon / Intel）・Linux（`x86_64` / `aarch64`）・Windows（`x86_64`）向けのビルド済みバイナリを [GitHub Releases](https://github.com/nokonoko1203/shirube/releases) で配布しています。
+
+**macOS / Linux：**
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/nokonoko1203/shirube/releases/latest/download/shirube-installer.sh | sh
+```
+
+**Windows（PowerShell）：**
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/nokonoko1203/shirube/releases/latest/download/shirube-installer.ps1 | iex"
+```
+
+**Cargo でインストール（Rust Edition 2024 が必要）：**
+
+```sh
+cargo install --git https://github.com/nokonoko1203/shirube shirube
+```
+
+<details>
+<summary>ソースからビルドする</summary>
 
 ```sh
 cargo test --workspace
@@ -20,6 +43,8 @@ cargo build --release -p shirube
 ```
 
 ビルドしたバイナリは `target/release/shirube` に出力されます。
+
+</details>
 
 ## クイックスタート（同梱の合成データ）
 

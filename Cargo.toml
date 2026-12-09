@@ -6,6 +6,9 @@ members = ["crates/*", "bins/shirube"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/nokonoko1203/shirube"
+homepage = "https://shirube.nokonoko1203.com/"
+description = "Overture Maps geocoding, routing, and map matching CLI"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -26,3 +29,8 @@ geo-core = { path = "crates/geo-core" }
 geo-builder = { path = "crates/geo-builder" }
 route-core = { path = "crates/route-core" }
 route-builder = { path = "crates/route-builder" }
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

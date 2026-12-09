@@ -4,15 +4,38 @@
 
 A serverless, DB-less Rust CLI for geocoding, routing, and map matching on [Overture Maps](https://overturemaps.org/) data.
 
+**Live demo (Japan extract):** https://shirube.nokonoko1203.com/
+
 ## Features
 
 - **Geocoding & place search (`shirube geo`)**: Builds a single immutable archive (`.ogx`) from Overture `divisions`, `addresses`, and `places` for forward search, autocomplete, and location-biased category search. Supports bounded-memory streaming builds (`build-stream`) for large regions.
 - **Routing (`shirube route`)**: Computes fastest or shortest routes over road graph tiles (`.omg`) and an optional backbone archive (`.org`) for car, bicycle, and foot travel, respecting access and turn restrictions.
 - **Map matching (`shirube match`)**: Builds road topology graphs (`.omg`) and snaps input GeoJSON `LineString` tracks to the Overture road network, returning matched geometry and directed GERS segment intervals.
 
-## Build
+## Install
 
-Requires a Rust toolchain supporting Edition 2024.
+Prebuilt binaries for macOS (Apple Silicon / Intel), Linux (`x86_64` / `aarch64`), and Windows (`x86_64`) are published on [GitHub Releases](https://github.com/nokonoko1203/shirube/releases).
+
+**macOS / Linux:**
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/nokonoko1203/shirube/releases/latest/download/shirube-installer.sh | sh
+```
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/nokonoko1203/shirube/releases/latest/download/shirube-installer.ps1 | iex"
+```
+
+**Via Cargo (requires Rust Edition 2024):**
+
+```sh
+cargo install --git https://github.com/nokonoko1203/shirube shirube
+```
+
+<details>
+<summary>Build from source</summary>
 
 ```sh
 cargo test --workspace
@@ -20,6 +43,8 @@ cargo build --release -p shirube
 ```
 
 The binary is written to `target/release/shirube`.
+
+</details>
 
 ## Quickstart (Synthetic Fixtures)
 
